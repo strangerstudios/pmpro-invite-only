@@ -197,22 +197,86 @@ function pmproio_get_level_settings( $level_id ) {
 	return apply_filters( 'pmproio_level_settings', $settings, $level_id );
 }
 
-//check if a level id requires an invite code or should generate one
-function pmproio_isInviteLevel($level_id)
-{
-	global $pmproio_invite_required_levels;
-    if(empty($pmproio_invite_required_levels))
-        $pmproio_invite_required_levels = array();
-	return in_array($level_id, $pmproio_invite_required_levels);
+/**
+ * Check whether checkout for a level requires an invite code.
+ *
+ * @since TBD Uses pmproio_get_level_settings().
+ *
+ * @param int $level_id The membership level ID.
+ * @return bool
+ */
+function pmproio_isInviteLevel( $level_id ) {
+	$settings = pmproio_get_level_settings( $level_id );
+	return ! empty( $settings['require_invite'] );
 }
 
-//check if a level id requires an invite code or should generate one
-function pmproio_isInviteGivenLevel($level_id)
-{
-	global $pmproio_invite_given_levels;
-    if(empty($pmproio_invite_given_levels))
-        $pmproio_invite_given_levels = array();
-	return in_array($level_id, $pmproio_invite_given_levels);
+/**
+ * Check whether members of a level get invite codes to share.
+ *
+ * @since TBD Uses pmproio_get_level_settings().
+ *
+ * @param int $level_id The membership level ID.
+ * @return bool
+ */
+function pmproio_isInviteGivenLevel( $level_id ) {
+	$settings = pmproio_get_level_settings( $level_id );
+	return ! empty( $settings['give_codes'] );
+}
+
+/**
+ * Get the invite code limits for a member, based on their levels that give invite codes.
+ *
+ * With multiple levels, the most generous settings apply: the highest number of codes, and
+ * the highest number of uses per code (unlimited wins). A member with no levels that give
+ * codes, such as one whose codes were added by an admin, gets the defaults from custom code.
+ *
+ * @since TBD
+ *
+ * @param int $user_id The user ID.
+ * @return array {
+ *     @type bool $gives_codes Whether the member holds a level that gives invite codes.
+ *     @type int  $codes       Number of codes the member should have.
+ *     @type int  $code_uses   Number of times each code can be used. 0 for unlimited.
+ * }
+ */
+function pmproio_get_member_code_settings( $user_id ) {
+	$member_settings = array(
+		'gives_codes' => false,
+		'codes'       => 0,
+		'code_uses'   => 0,
+	);
+
+	$levels = empty( $user_id ) ? array() : pmpro_getMembershipLevelsForUser( $user_id );
+	if ( ! empty( $levels ) ) {
+		foreach ( $levels as $level ) {
+			$settings = pmproio_get_level_settings( $level->id );
+			if ( empty( $settings['give_codes'] ) ) {
+				continue;
+			}
+
+			$codes     = (int) $settings['codes'];
+			$code_uses = (int) $settings['code_uses'];
+
+			$member_settings['codes'] = max( $member_settings['codes'], $codes );
+
+			// 0 means unlimited, so it wins over any limit.
+			if ( ! $member_settings['gives_codes'] ) {
+				$member_settings['code_uses'] = $code_uses;
+			} elseif ( 0 !== $member_settings['code_uses'] ) {
+				$member_settings['code_uses'] = empty( $code_uses ) ? 0 : max( $member_settings['code_uses'], $code_uses );
+			}
+
+			$member_settings['gives_codes'] = true;
+		}
+	}
+
+	if ( ! $member_settings['gives_codes'] ) {
+		$defaults                     = pmproio_get_level_settings( 0 );
+		$member_settings['codes']     = (int) $defaults['codes'];
+		$member_settings['code_uses'] = (int) $defaults['code_uses'];
+	}
+
+	return $member_settings;
 }
 
 //get invite codes
@@ -257,12 +321,13 @@ function pmproio_getInviteCodes($user_id = null, $sort_codes = false)
     }
 
 	//figure out unused codes
-	$unused_codes = $codes;
-	if(PMPROIO_CODES_USES != false)
+	$unused_codes    = $codes;
+	$member_settings = pmproio_get_member_code_settings( $user_id );
+	if ( ! empty( $member_settings['code_uses'] ) )
 	{
 		foreach($unused_codes as $key => $code)
 		{
-			if(!empty($code_count[$code]) && $code_count[$code] >= PMPROIO_CODES_USES)
+			if(!empty($code_count[$code]) && $code_count[$code] >= $member_settings['code_uses'])
 				unset($unused_codes[$key]);
 		}
 	}
@@ -316,17 +381,15 @@ function pmproio_createInviteCodes($user_id = null, $admin_override = false, $ad
         $old_codes = array();
     $new_codes = array();
 
-    //use constant or default to 1 code if not set
-
 	if($admin_override && current_user_can("manage_options"))
 	{
 		$quantity = $admin_quantity;
 	}
-
-	else	if(defined('PMPROIO_CODES'))
-		$quantity = PMPROIO_CODES;
 	else
-		$quantity = 1;
+	{
+		$member_settings = pmproio_get_member_code_settings( $user_id );
+		$quantity        = $member_settings['codes'];
+	}
 
 	//how many do we need to make?
 	$quantity = $quantity - count($old_codes);
@@ -382,14 +445,20 @@ function pmproio_checkInviteCode($invite_code)
     if( ! pmproio_is_approved_inviter( $user_id ) && apply_filters('pmproio_check_user', true))
         return false;
 
+    $member_settings = pmproio_get_member_code_settings( $user_id );
+
+    //only valid if user holds a level that gives codes, but allow filter
+    if( ! $member_settings['gives_codes'] && apply_filters('pmproio_check_user', true))
+        return false;
+
     //has code already been used?
-    if(PMPROIO_CODES_USES)
+    if( ! empty( $member_settings['code_uses'] ) )
 	{
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Code is escaped with esc_sql() inside quotes; no caching needed.
 		$used = $wpdb->get_var("SELECT COUNT(user_id) FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND UPPER(meta_value) = '" . esc_sql($invite_code) . "'");
 
 		//valid if we didn't hit use limit yet
-		if(!empty($used) && $used >= PMPROIO_CODES_USES)
+		if(!empty($used) && $used >= $member_settings['code_uses'])
 			return false;
 	}
 
@@ -653,7 +722,7 @@ add_action('pmpro_checkout_boxes', 'pmproio_pmpro_checkout_boxes');
 */
 function pmproio_pmpro_registration_checks($okay)
 {
-	global $pmpro_level, $pmproio_invite_required_levels;
+	global $pmpro_level;
 	if(pmproio_isInviteLevel($pmpro_level->id))
 	{
 		global $pmpro_msg, $pmpro_msgt, $pmpro_error_fields, $wpdb;
