@@ -116,7 +116,7 @@ function pmproio_getInviteCodes($user_id = null, $sort_codes = false)
 	foreach($codes as $code)
     {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Code is escaped with esc_sql() inside quotes; no caching needed.
-        $user_ids = $wpdb->get_col("SELECT user_id FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND meta_value LIKE '" . esc_sql( $code ) . "'");
+        $user_ids = $wpdb->get_col("SELECT user_id FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND UPPER(meta_value) = '" . esc_sql( strtoupper( $code ) ) . "'");
 	    if(!empty($user_ids)) {
 
 		    $used_codes[$code] = $user_ids;
@@ -235,6 +235,8 @@ function pmproio_checkInviteCode($invite_code)
 {
     global $wpdb;
 
+	$invite_code = strtoupper( trim( (string) $invite_code ) );
+
 	//check for user from code
     $user_id = pmproio_getUserFromInviteCode($invite_code);
 
@@ -254,7 +256,7 @@ function pmproio_checkInviteCode($invite_code)
     if(PMPROIO_CODES_USES)
 	{
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Code is escaped with esc_sql() inside quotes; no caching needed.
-		$used = $wpdb->get_var("SELECT COUNT(user_id) FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND meta_value LIKE '" . esc_sql($invite_code) . "'");
+		$used = $wpdb->get_var("SELECT COUNT(user_id) FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND UPPER(meta_value) = '" . esc_sql($invite_code) . "'");
 
 		//valid if we didn't hit use limit yet
 		if(!empty($used) && $used >= PMPROIO_CODES_USES)
@@ -271,7 +273,8 @@ function pmproio_checkInviteCode($invite_code)
  * Current codes are 18 characters: an 8-character hex user ID followed by
  * 10 random characters. Older codes are 14 characters with a hex user ID of 4 characters, or
  * more for user IDs of 65,536 and higher. For older codes, each prefix length is tried until
- * the decoded user has the code saved. Codes are matched without regard to case.
+ * the decoded user has the code saved, which covers old codes for user IDs up to 16,777,215.
+ * Codes are matched without regard to case.
  *
  * @since TBD Verifies that the user owns the code and supports user IDs over 65,535.
  *
@@ -336,9 +339,10 @@ function pmproio_is_awaiting_approval( $user_id, $level_id ) {
 /**
  * Check whether a member can share invite codes based on approval status (Approvals Add On).
  *
- * A member can share codes if they hold at least one level that doesn't require approval or
- * that they've been approved for. Members with no levels pass this check; membership is
- * checked separately.
+ * Only the member's levels that give invite codes are considered. A member can share codes if
+ * at least one of those levels doesn't require approval or they've been approved for it. If the
+ * member holds no levels that give codes (e.g. codes added by an admin), all of their levels are
+ * considered instead. Members with no levels pass this check; membership is checked separately.
  *
  * @since TBD
  *
@@ -353,6 +357,13 @@ function pmproio_is_approved_inviter( $user_id ) {
 	$levels = pmpro_getMembershipLevelsForUser( $user_id );
 	if ( empty( $levels ) ) {
 		return true;
+	}
+
+	$given_levels = array_filter( $levels, function( $level ) {
+		return pmproio_isInviteGivenLevel( $level->id );
+	} );
+	if ( ! empty( $given_levels ) ) {
+		$levels = $given_levels;
 	}
 
 	foreach ( $levels as $level ) {
@@ -579,7 +590,7 @@ function pmproio_pmpro_after_checkout( $user_id )
 
 		//update code used
 		if(!empty($invite_code))
-			update_user_meta($user_id, "pmpro_invite_code_at_signup", $invite_code);
+			update_user_meta($user_id, "pmpro_invite_code_at_signup", strtoupper( $invite_code ));
 	}
 
 	//delete any session var
@@ -608,7 +619,7 @@ function pmproio_pmpro_wp_new_user_notification($notify, $user_id)
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Runs during PMPro checkout; nonce verified in PMPro's checkout preheader.
     if(!empty($_REQUEST['invite_code']))
     {
-        update_user_meta($user_id, "pmpro_invite_code_at_signup", sanitize_text_field( $_REQUEST['invite_code'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Nonce verified in PMPro's checkout preheader. update_user_meta() unslashes.
+        update_user_meta($user_id, "pmpro_invite_code_at_signup", strtoupper( sanitize_text_field( $_REQUEST['invite_code'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Nonce verified in PMPro's checkout preheader. update_user_meta() unslashes.
     }
 
 	return $notify;
