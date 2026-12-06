@@ -2,17 +2,17 @@
 # This file is distributed under the GPL-3.0.
 msgid ""
 msgstr ""
-"Project-Id-Version: Paid Memberships Pro - Invite Only Membership Add On 0.5\n"
-"Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
-"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T15:27:26+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-06T15:56:03+00:00\n"
+"Project-Id-Version: Paid Memberships Pro - Invite Only Membership Add On 0.5.1\n"
+"Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
 "X-Domain: pmpro-invite-only\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 msgid "Paid Memberships Pro - Invite Only Add On"
@@ -37,18 +37,21 @@ msgstr ""
 #: pmpro-invite-only.php:286
 #: pmpro-invite-only.php:287
 #: pmpro-invite-only.php:293
+#: pmpro-invite-only.php:397
 msgid "All codes have been used."
 msgstr ""
 
 #: pmpro-invite-only.php:312
 #: pmpro-invite-only.php:313
 #: pmpro-invite-only.php:319
+#: pmpro-invite-only.php:423
 msgid "None of your codes have been used."
 msgstr ""
 
 #: pmpro-invite-only.php:320
 #: pmpro-invite-only.php:321
 #: pmpro-invite-only.php:327
+#: pmpro-invite-only.php:431
 msgid "Member"
 msgstr ""
 
@@ -62,6 +65,9 @@ msgstr ""
 #: pmpro-invite-only.php:328
 #: pmpro-invite-only.php:399
 #: pmpro-invite-only.php:404
+#: pmpro-invite-only.php:432
+#: pmpro-invite-only.php:503
+#: pmpro-invite-only.php:508
 msgid "Invite Code"
 msgstr ""
 
@@ -74,24 +80,33 @@ msgstr ""
 #: pmpro-invite-only.php:426
 #: pmpro-invite-only.php:427
 #: pmpro-invite-only.php:434
+#: pmpro-invite-only.php:538
 msgid "An invite code is required for this level. Please enter a valid invite code."
 msgstr ""
 
 #: pmpro-invite-only.php:516
+#: pmpro-invite-only.php:644
+#: pmpro-invite-only.php:707
 msgid "Your Invite Code"
 msgstr ""
 
 #: pmpro-invite-only.php:517
 #: pmpro-invite-only.php:619
+#: pmpro-invite-only.php:645
+#: pmpro-invite-only.php:708
 msgid "Give this code to your invited member to use at checkout"
 msgstr ""
 
 #: pmpro-invite-only.php:521
+#: pmpro-invite-only.php:647
+#: pmpro-invite-only.php:710
 msgid "Your Invite Codes"
 msgstr ""
 
 #: pmpro-invite-only.php:522
 #: pmpro-invite-only.php:622
+#: pmpro-invite-only.php:648
+#: pmpro-invite-only.php:711
 msgid "Give these codes to your invited members to use at checkout"
 msgstr ""
 
@@ -123,8 +138,9 @@ msgstr ""
 #: pmpro-invite-only.php:645
 #: pmpro-invite-only.php:562
 #: pmpro-invite-only.php:652
-#: classes/class-pmproio-member-edit-panel.php:29
 #: pmpro-invite-only.php:607
+#: pmpro-invite-only.php:724
+#: classes/class-pmproio-member-edit-panel.php:29
 msgid "Used Invite Codes"
 msgstr ""
 
@@ -136,27 +152,27 @@ msgid "Invite Code Used at Signup"
 msgstr ""
 
 #. Plugin Name of the plugin
-#: pmpro-invite-only.php
+#: pmpro-invite-only.php:5
 msgid "Paid Memberships Pro - Invite Only Membership Add On"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: pmpro-invite-only.php
+#: pmpro-invite-only.php:7
 msgid "https://www.paidmembershipspro.com/add-ons/pmpro-invite-only-membership/"
 msgstr ""
 
 #. Description of the plugin
-#: pmpro-invite-only.php
+#: pmpro-invite-only.php:9
 msgid "Require an invite code to sign up for the specified Membership Levels (works for free or paid levels)."
 msgstr ""
 
 #. Author of the plugin
-#: pmpro-invite-only.php
+#: pmpro-invite-only.php:13
 msgid "Paid Memberships Pro"
 msgstr ""
 
 #. Author URI of the plugin
-#: pmpro-invite-only.php
+#: pmpro-invite-only.php:15
 msgid "https://www.paidmembershipspro.com"
 msgstr ""
 
@@ -177,24 +193,28 @@ msgstr ""
 #: pmpro-invite-only.php:688
 #: pmpro-invite-only.php:695
 #: pmpro-invite-only.php:650
+#: pmpro-invite-only.php:767
 msgid "View Documentation"
 msgstr ""
 
 #: pmpro-invite-only.php:688
 #: pmpro-invite-only.php:695
 #: pmpro-invite-only.php:650
+#: pmpro-invite-only.php:767
 msgid "Docs"
 msgstr ""
 
 #: pmpro-invite-only.php:689
 #: pmpro-invite-only.php:696
 #: pmpro-invite-only.php:651
+#: pmpro-invite-only.php:768
 msgid "Visit Customer Support Forum"
 msgstr ""
 
 #: pmpro-invite-only.php:689
 #: pmpro-invite-only.php:696
 #: pmpro-invite-only.php:651
+#: pmpro-invite-only.php:768
 msgid "Support"
 msgstr ""
 
@@ -204,4 +224,8 @@ msgstr ""
 
 #: classes/class-pmproio-member-edit-panel.php:38
 msgid "N/A"
+msgstr ""
+
+#: pmpro-invite-only.php:444
+msgid "N/A (Deleted or abandoned.)"
 msgstr ""
