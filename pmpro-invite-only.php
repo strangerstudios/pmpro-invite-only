@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'PMPROIO_MIN_PMPRO_VERSION', '3.9' );
+
 /*
 	Set an array with the level ids which should require invite codes and generate them.
 
@@ -66,6 +68,68 @@ function pmproio_load_plugin_text_domain() {
 	load_plugin_textdomain( 'pmpro-invite-only', false, basename( dirname( __FILE__ ) ) . '/languages' ); 
 }
 add_action( 'plugins_loaded', 'pmproio_load_plugin_text_domain');
+
+/**
+ * Check whether the active version of PMPro supports Invite Only level settings.
+ *
+ * @since TBD
+ *
+ * @return bool True if PMPro is active and at least PMPROIO_MIN_PMPRO_VERSION.
+ */
+function pmproio_supports_level_settings() {
+	return defined( 'PMPRO_VERSION' ) && version_compare( PMPRO_VERSION, PMPROIO_MIN_PMPRO_VERSION, '>=' );
+}
+
+/**
+ * Set up the level settings, or show an update notice if PMPro is too old.
+ *
+ * Code-based setup keeps working on older versions of PMPro either way.
+ *
+ * @since TBD
+ */
+function pmproio_level_settings_init() {
+	if ( ! defined( 'PMPRO_VERSION' ) ) {
+		return;
+	}
+
+	if ( ! pmproio_supports_level_settings() ) {
+		add_action( 'admin_notices', 'pmproio_needs_core_upgrade_notice' );
+		return;
+	}
+}
+add_action( 'plugins_loaded', 'pmproio_level_settings_init', 20 );
+
+/**
+ * Show a notice on the Membership Levels screen when PMPro is too old for level settings.
+ *
+ * @since TBD
+ */
+function pmproio_needs_core_upgrade_notice() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page to decide whether to show a notice.
+	if ( ! isset( $_REQUEST['page'] ) || 'pmpro-membershiplevels' !== sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'pmpro_membershiplevels' ) ) {
+		return;
+	}
+	?>
+	<div class="notice notice-warning">
+		<p>
+			<strong><?php esc_html_e( 'Invite Only Membership', 'pmpro-invite-only' ); ?>:</strong>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %s: Minimum required Paid Memberships Pro version. */
+					__( 'Update Paid Memberships Pro to version %s or later to manage invite settings on each membership level. Invite settings from custom code still work until then.', 'pmpro-invite-only' ),
+					PMPROIO_MIN_PMPRO_VERSION
+				)
+			);
+			?>
+		</p>
+	</div>
+	<?php
+}
 
 //check if a level id requires an invite code or should generate one
 function pmproio_isInviteLevel($level_id)
