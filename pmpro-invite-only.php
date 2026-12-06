@@ -96,6 +96,8 @@ function pmproio_level_settings_init() {
 		add_action( 'admin_notices', 'pmproio_needs_core_upgrade_notice' );
 		return;
 	}
+
+	require_once dirname( __FILE__ ) . '/includes/level-settings.php';
 }
 add_action( 'plugins_loaded', 'pmproio_level_settings_init', 20 );
 
@@ -129,6 +131,70 @@ function pmproio_needs_core_upgrade_notice() {
 		</p>
 	</div>
 	<?php
+}
+
+/**
+ * Get the Invite Only settings for a membership level.
+ *
+ * Settings saved on the Edit Membership Level screen are used first, even if they turn
+ * everything off. Levels that haven't been saved use the code-based globals and constants.
+ *
+ * @since TBD
+ *
+ * @param int $level_id The membership level ID.
+ * @return array {
+ *     @type bool   $require_invite Whether checkout for this level requires an invite code.
+ *     @type bool   $give_codes     Whether members of this level get invite codes to share.
+ *     @type int    $codes          Number of codes each member gets.
+ *     @type int    $code_uses      Number of times each code can be used. 0 for unlimited.
+ *     @type string $source         Where the settings came from: 'saved', 'code', or 'default'.
+ * }
+ */
+function pmproio_get_level_settings( $level_id ) {
+	global $pmproio_invite_levels, $pmproio_invite_required_levels, $pmproio_invite_given_levels;
+
+	$level_id = (int) $level_id;
+	$saved    = empty( $level_id ) ? false : get_pmpro_membership_level_meta( $level_id, 'pmproio_level_settings', true );
+
+	if ( is_array( $saved ) ) {
+		$settings = array(
+			'require_invite' => ! empty( $saved['require_invite'] ),
+			'give_codes'     => ! empty( $saved['give_codes'] ),
+			'codes'          => isset( $saved['codes'] ) ? max( 1, (int) $saved['codes'] ) : 1,
+			'code_uses'      => isset( $saved['code_uses'] ) ? max( 0, (int) $saved['code_uses'] ) : 0,
+			'source'         => 'saved',
+		);
+	} else {
+		if ( isset( $pmproio_invite_required_levels ) ) {
+			$required_levels = (array) $pmproio_invite_required_levels;
+		} elseif ( isset( $pmproio_invite_levels ) ) {
+			$required_levels = (array) $pmproio_invite_levels;
+		} else {
+			$required_levels = array();
+		}
+		$given_levels = isset( $pmproio_invite_given_levels ) ? (array) $pmproio_invite_given_levels : $required_levels;
+
+		$require_invite = in_array( $level_id, array_map( 'intval', $required_levels ), true );
+		$give_codes     = in_array( $level_id, array_map( 'intval', $given_levels ), true );
+
+		$settings = array(
+			'require_invite' => $require_invite,
+			'give_codes'     => $give_codes,
+			'codes'          => defined( 'PMPROIO_CODES' ) ? max( 1, (int) PMPROIO_CODES ) : 1,
+			'code_uses'      => defined( 'PMPROIO_CODES_USES' ) ? max( 0, (int) PMPROIO_CODES_USES ) : 0,
+			'source'         => ( $require_invite || $give_codes ) ? 'code' : 'default',
+		);
+	}
+
+	/**
+	 * Filter the Invite Only settings for a membership level.
+	 *
+	 * @since TBD
+	 *
+	 * @param array $settings The level settings. See pmproio_get_level_settings().
+	 * @param int   $level_id The membership level ID.
+	 */
+	return apply_filters( 'pmproio_level_settings', $settings, $level_id );
 }
 
 //check if a level id requires an invite code or should generate one
