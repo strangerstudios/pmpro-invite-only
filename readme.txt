@@ -4,7 +4,7 @@ Tags: pmpro, paid memberships pro, membership, invite
 Requires at least: 5.4
 Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: 0.5
+Stable tag: 0.5.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -36,6 +36,16 @@ Note: this plugin requires Paid Memberships Pro.
 Please post it in the issues section of GitHub and we'll fix it as soon as we can. Thanks for helping. https://github.com/strangerstudios/pmpro-invite-only/issues
 
 == Changelog ==
+
+= 0.5.1 - 2026-12-06 =
+* BUG FIX: Fixed invite codes not working for members with a user ID of 65,536 or higher. Codes these members already shared now work too. #43
+* BUG FIX: Invite codes are now accepted no matter what case they're typed in. #43
+* BUG FIX: Members waiting for approval (Approvals Add On) no longer get or share invite codes until they're approved. Once approved, they can find their codes on the Membership Account page. #43
+* BUG FIX: Fixed a fatal error on PHP 8 at checkout for some mistyped invite codes. #36 (@dparker1005)
+* BUG FIX: Fixed the "All codes have been used." message not showing when all of a member's codes are used. #37 (@dparker1005)
+* BUG FIX: Fixed invite code generation taking about a second per code, which slowed checkout. #38 (@dparker1005)
+* BUG FIX: Fixed a deprecated notice from using `$current_user->id`. #39 (@dparker1005)
+* ENHANCEMENT: Invite code box titles and descriptions are now translatable. Also fixed a missing parenthesis in the "N/A (Deleted or abandoned.)" text. #40 (@dparker1005)
 
 = 0.5 - 2026-11-19 =
 * ENHANCEMENT: Moved the admin Invite Codes section from the Edit User screen to an "Invite Codes" panel on the PMPro Edit Member screen. #35 (@dparker1005)
