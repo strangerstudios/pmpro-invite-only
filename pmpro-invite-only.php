@@ -204,18 +204,20 @@ function pmproio_createInviteCodes($user_id = null, $admin_override = false, $ad
 
 	if($quantity > 0)
 	{
+		$old_codes_upper = array_map( 'strtoupper', $old_codes );
+
 		for($i=0; $i<$quantity; $i++)
 		{
-			//user_id part of code for easy searching later
-			$id_part = str_pad(dechex($user_id), 4, '0', STR_PAD_LEFT);
+			//8-character user_id part of code for easy searching later
+			$id_part = strtoupper( str_pad( dechex( $user_id ), 8, '0', STR_PAD_LEFT ) );
 
 			//random scramble part
 			$scramble = strtoupper(md5(AUTH_KEY . $user_id . time() . wp_generate_password( 20, false ) . SECURE_AUTH_KEY));
 
-			$code = substr($id_part . $scramble, 0, 14);
+			$code = $id_part . substr( $scramble, 0, 10 );
 
 			//if code is a duplicate or number, try again
-			if(in_array($code, $old_codes) || in_array($code, $new_codes) || is_numeric($code)) {
+			if(in_array($code, $old_codes_upper, true) || in_array($code, $new_codes, true) || is_numeric($code)) {
 				$i--;
 				continue;
 			}
@@ -244,9 +246,8 @@ function pmproio_checkInviteCode($invite_code)
     if(pmpro_hasMembershipLevel(0, $user_id) && apply_filters('pmproio_check_user', true))
         return false;
 
-    //search for code
-    $user_codes = pmproio_getInviteCodes($user_id);
-    if(empty($user_codes) || !in_array($invite_code, $user_codes))
+    //not valid if user is awaiting approval, but allow filter
+    if( ! pmproio_is_approved_inviter( $user_id ) && apply_filters('pmproio_check_user', true))
         return false;
 
     //has code already been used?
@@ -264,11 +265,103 @@ function pmproio_checkInviteCode($invite_code)
     return true;
 }
 
-//get user id from invite code
+/**
+ * Get the user ID of the member who owns an invite code.
+ *
+ * Current codes are 18 characters: an 8-character hex user ID followed by
+ * 10 random characters. Older codes are 14 characters with a hex user ID of 4 characters, or
+ * more for user IDs of 65,536 and higher. For older codes, each prefix length is tried until
+ * the decoded user has the code saved. Codes are matched without regard to case.
+ *
+ * @since TBD Verifies that the user owns the code and supports user IDs over 65,535.
+ *
+ * @param string $invite_code The invite code.
+ * @return int The user ID, or 0 if no user owns the code.
+ */
 function pmproio_getUserFromInviteCode($invite_code)
 {
-    $user_id = hexdec(substr($invite_code, 0, 4));
-    return $user_id;
+	$invite_code    = strtoupper( trim( (string) $invite_code ) );
+	$prefix_lengths = ( 18 === strlen( $invite_code ) ) ? array( 8 ) : array( 4, 5, 6 );
+
+	foreach ( $prefix_lengths as $prefix_length ) {
+		$id_part = substr( $invite_code, 0, $prefix_length );
+		if ( strlen( $id_part ) !== $prefix_length || ! ctype_xdigit( $id_part ) ) {
+			continue;
+		}
+
+		$user_id = (int) hexdec( $id_part );
+		if ( ! empty( $user_id ) && pmproio_user_has_invite_code( $user_id, $invite_code ) ) {
+			return $user_id;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Check whether an invite code is saved for a user, without regard to case.
+ *
+ * @since TBD
+ *
+ * @param int    $user_id     The user ID.
+ * @param string $invite_code The invite code.
+ * @return bool
+ */
+function pmproio_user_has_invite_code( $user_id, $invite_code ) {
+	$codes = pmproio_getInviteCodes( $user_id );
+	if ( empty( $codes ) || ! is_array( $codes ) ) {
+		return false;
+	}
+
+	return in_array( strtoupper( $invite_code ), array_map( 'strtoupper', $codes ), true );
+}
+
+/**
+ * Check whether a member is waiting for approval of a level (Approvals Add On).
+ *
+ * @since TBD
+ *
+ * @param int $user_id  The user ID.
+ * @param int $level_id The level ID.
+ * @return bool True if the level requires approval and the member isn't approved for it.
+ */
+function pmproio_is_awaiting_approval( $user_id, $level_id ) {
+	if ( ! class_exists( 'PMPro_Approvals' ) ) {
+		return false;
+	}
+
+	return PMPro_Approvals::requiresApproval( $level_id ) && ! PMPro_Approvals::isApproved( $user_id, $level_id );
+}
+
+/**
+ * Check whether a member can share invite codes based on approval status (Approvals Add On).
+ *
+ * A member can share codes if they hold at least one level that doesn't require approval or
+ * that they've been approved for. Members with no levels pass this check; membership is
+ * checked separately.
+ *
+ * @since TBD
+ *
+ * @param int $user_id The user ID.
+ * @return bool
+ */
+function pmproio_is_approved_inviter( $user_id ) {
+	if ( ! class_exists( 'PMPro_Approvals' ) ) {
+		return true;
+	}
+
+	$levels = pmpro_getMembershipLevelsForUser( $user_id );
+	if ( empty( $levels ) ) {
+		return true;
+	}
+
+	foreach ( $levels as $level ) {
+		if ( ! pmproio_is_awaiting_approval( $user_id, $level->id ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 //display used/unused invite codes
@@ -446,14 +539,27 @@ add_filter("pmpro_registration_checks", "pmproio_pmpro_registration_checks");
 //on level change
 function pmproio_pmpro_after_change_membership_level($level_id, $user_id)
 {
-	//does this level give out invite codes?
-	if(pmproio_isInviteGivenLevel($level_id))
+	//does this level give out invite codes? wait for approval if needed
+	if(pmproio_isInviteGivenLevel($level_id) && ! pmproio_is_awaiting_approval( $user_id, $level_id ))
         $new_codes = pmproio_createInviteCodes($user_id);
 
     if(!empty($new_codes))
         pmproio_saveInviteCodes($new_codes, $user_id);
 }
 add_action("pmpro_after_change_membership_level", "pmproio_pmpro_after_change_membership_level", 10, 2);
+
+/**
+ * Generate invite codes when a member is approved (Approvals Add On).
+ *
+ * @since TBD
+ *
+ * @param int $user_id  The user ID.
+ * @param int $level_id The level ID.
+ */
+function pmproio_pmpro_approvals_after_approve_member( $user_id, $level_id ) {
+	pmproio_pmpro_after_change_membership_level( $level_id, $user_id );
+}
+add_action( 'pmpro_approvals_after_approve_member', 'pmproio_pmpro_approvals_after_approve_member', 10, 2 );
 
 //at checkout
 function pmproio_pmpro_after_checkout( $user_id )
@@ -520,8 +626,8 @@ function pmproio_pmpro_confirmation_message( $message ) {
 	global $current_user;
 	$codes = pmproio_getInviteCodes( $current_user->ID );
 	$level = pmpro_getLevelAtCheckout();
-	//Bail if no codes or level
-	if( empty( $codes ) || empty( $level ) ) {
+	//Bail if no codes or level, or if awaiting approval
+	if( empty( $codes ) || empty( $level ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
 		return $message;
 	}
 	$title = __( 'Your Invite Code', 'pmpro-invite-only' );
@@ -582,8 +688,8 @@ function pmproio_the_content_account_page( $content ) {
 
 	//make sure they have codes
 	$codes = pmproio_getInviteCodes( $current_user->ID );
-	//bail if no codes
-	if( empty( $codes ) ) {
+	//bail if no codes or awaiting approval
+	if( empty( $codes ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
 		return $content;
 	}
 
@@ -625,7 +731,7 @@ function pmproio_pmpro_email_body($body, $email)
 	{
 		$user = get_user_by("login", $email->data['user_login']);
 		$codes = get_user_meta($user->ID, "pmpro_invite_code", true);
-		if(!empty($codes))
+		if(!empty($codes) && pmproio_is_approved_inviter( $user->ID ))
 		{
 			$list = "";
 			foreach($codes as $code)
