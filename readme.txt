@@ -44,7 +44,11 @@ If a member has more than one level that gives invite codes, the most generous s
 
 = Who can share invite codes? =
 
-An invite code only works at checkout if the member who owns it still has a level that gives invite codes. To skip the checks on who owns a code, including whether they still have a membership, use the `pmproio_check_user` filter to return false.
+An invite code only works at checkout if the member who owns it still has a level that gives invite codes. Members whose codes won't work don't see them on the confirmation page, the Account page, or in checkout emails. Admins can still see and edit them on the Edit Member screen.
+
+Before version 1.0, a code worked as long as its owner had any membership level. If you added codes for members whose level doesn't give invite codes, those codes stop working when you update. To keep them working, give those members a level that gives invite codes.
+
+To skip the checks on who owns a code, including whether they still have a membership, use the `pmproio_check_user` filter to return false.
 
 = I found a bug in the plugin. =
 
