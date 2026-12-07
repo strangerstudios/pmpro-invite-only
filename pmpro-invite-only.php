@@ -441,19 +441,10 @@ function pmproio_checkInviteCode($invite_code)
 	if(empty($user_id))
 		return false;
 
-    //only valid if user still has membership, but allow filter
-    if(pmpro_hasMembershipLevel(0, $user_id) && apply_filters('pmproio_check_user', true))
-        return false;
-
-    //not valid if user is awaiting approval, but allow filter
-    if( ! pmproio_is_approved_inviter( $user_id ) && apply_filters('pmproio_check_user', true))
+    if ( ! pmproio_can_share_invite_codes( $user_id ) )
         return false;
 
     $member_settings = pmproio_get_member_code_settings( $user_id );
-
-    //only valid if user holds a level that gives codes, but allow filter
-    if( ! $member_settings['gives_codes'] && apply_filters('pmproio_check_user', true))
-        return false;
 
     //has code already been used?
     if( ! empty( $member_settings['code_uses'] ) )
@@ -542,10 +533,9 @@ function pmproio_is_awaiting_approval( $user_id, $level_id ) {
 /**
  * Check whether a member can share invite codes based on approval status (Approvals Add On).
  *
- * Only the member's levels that give invite codes are considered. A member can share codes if
- * at least one of those levels doesn't require approval or they've been approved for it. If the
- * member holds no levels that give codes (e.g. codes added by an admin), all of their levels are
- * considered instead. Members with no levels pass this check; membership is checked separately.
+ * Only the member's levels that give invite codes are considered. A member passes if at least
+ * one of those levels doesn't require approval or they've been approved for it. Members with no
+ * levels that give codes pass this check; pmproio_can_share_invite_codes() rejects them separately.
  *
  * @since TBD
  *
@@ -562,20 +552,49 @@ function pmproio_is_approved_inviter( $user_id ) {
 		return true;
 	}
 
-	$given_levels = array_filter( $levels, function( $level ) {
-		return pmproio_isInviteGivenLevel( $level->id );
-	} );
-	if ( ! empty( $given_levels ) ) {
-		$levels = $given_levels;
-	}
-
+	$has_given_level = false;
 	foreach ( $levels as $level ) {
+		if ( ! pmproio_isInviteGivenLevel( $level->id ) ) {
+			continue;
+		}
+
 		if ( ! pmproio_is_awaiting_approval( $user_id, $level->id ) ) {
 			return true;
 		}
+
+		$has_given_level = true;
 	}
 
-	return false;
+	return ! $has_given_level;
+}
+
+/**
+ * Check whether a member's invite codes can be used at checkout.
+ *
+ * The member must hold a membership level, be approved for a level that gives invite codes
+ * (Approvals Add On), and hold at least one level that gives invite codes. The
+ * pmproio_check_user filter can turn off these checks.
+ *
+ * @since TBD
+ *
+ * @param int $user_id The user ID.
+ * @return bool
+ */
+function pmproio_can_share_invite_codes( $user_id ) {
+	if ( ! apply_filters( 'pmproio_check_user', true ) ) {
+		return true;
+	}
+
+	if ( empty( $user_id ) || pmpro_hasMembershipLevel( 0, $user_id ) ) {
+		return false;
+	}
+
+	if ( ! pmproio_is_approved_inviter( $user_id ) ) {
+		return false;
+	}
+
+	$member_settings = pmproio_get_member_code_settings( $user_id );
+	return ! empty( $member_settings['gives_codes'] );
 }
 
 //display used/unused invite codes
@@ -840,8 +859,8 @@ function pmproio_pmpro_confirmation_message( $message ) {
 	global $current_user;
 	$codes = pmproio_getInviteCodes( $current_user->ID );
 	$level = pmpro_getLevelAtCheckout();
-	//Bail if no codes or level, or if awaiting approval
-	if( empty( $codes ) || empty( $level ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
+	//Bail if no codes or level, or if the codes can't be used
+	if( empty( $codes ) || empty( $level ) || ! pmproio_can_share_invite_codes( $current_user->ID ) ) {
 		return $message;
 	}
 	$title = __( 'Your Invite Code', 'pmpro-invite-only' );
@@ -902,8 +921,8 @@ function pmproio_the_content_account_page( $content ) {
 
 	//make sure they have codes
 	$codes = pmproio_getInviteCodes( $current_user->ID );
-	//bail if no codes or awaiting approval
-	if( empty( $codes ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
+	//bail if no codes or the codes can't be used
+	if( empty( $codes ) || ! pmproio_can_share_invite_codes( $current_user->ID ) ) {
 		return $content;
 	}
 
@@ -945,7 +964,7 @@ function pmproio_pmpro_email_body($body, $email)
 	{
 		$user = get_user_by("login", $email->data['user_login']);
 		$codes = get_user_meta($user->ID, "pmpro_invite_code", true);
-		if(!empty($codes) && pmproio_is_approved_inviter( $user->ID ))
+		if(!empty($codes) && pmproio_can_share_invite_codes( $user->ID ))
 		{
 			$list = "";
 			foreach($codes as $code)

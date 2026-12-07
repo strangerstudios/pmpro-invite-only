@@ -19,7 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param object $level The membership level being edited.
  */
 function pmproio_membership_level_settings( $level ) {
-	$settings = pmproio_get_level_settings( empty( $level->id ) ? 0 : $level->id );
+	// Core sets $level->id to NULL when copying a level, so read the copied level's settings.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only prefill of the level form.
+	$level_id = empty( $level->id ) && isset( $_REQUEST['copy'] ) ? intval( $_REQUEST['copy'] ) : (int) $level->id;
+	$settings = pmproio_get_level_settings( $level_id );
 	$enabled  = $settings['require_invite'] || $settings['give_codes'];
 
 	$fields = array();
