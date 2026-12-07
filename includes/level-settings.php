@@ -23,7 +23,15 @@ function pmproio_membership_level_settings( $level ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only prefill of the level form.
 	$level_id = empty( $level->id ) && isset( $_REQUEST['copy'] ) ? intval( $_REQUEST['copy'] ) : (int) $level->id;
 	$settings = pmproio_get_level_settings( $level_id );
-	$enabled  = $settings['require_invite'] || $settings['give_codes'];
+
+	// New level from the "Invite Only" template on the Add New Level popup.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only prefill of the level form.
+	if ( empty( $level_id ) && isset( $_REQUEST['template'] ) && 'invite' === sanitize_text_field( wp_unslash( $_REQUEST['template'] ) ) ) {
+		$settings['require_invite'] = true;
+		$settings['give_codes']     = true;
+	}
+
+	$enabled = $settings['require_invite'] || $settings['give_codes'];
 
 	$fields = array();
 
