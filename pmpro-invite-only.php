@@ -772,3 +772,25 @@ function pmproio_plugin_row_meta($links, $file) {
 	return $links;
 }
 add_filter('plugin_row_meta', 'pmproio_plugin_row_meta', 10, 2);
+
+/**
+ * Mark the invite codes user meta as protected.
+ *
+ * A user's invite codes are internal data that this Add On shows through
+ * its own screens. WordPress, PMPro and other plugins check this before
+ * showing or editing a user's meta.
+ *
+ * @since TBD
+ *
+ * @param bool   $protected Whether the meta key is protected.
+ * @param string $meta_key  The meta key.
+ * @param string $meta_type The type of object the meta is for, such as post or user.
+ * @return bool
+ */
+function pmproio_is_protected_meta( $protected, $meta_key, $meta_type ) {
+	if ( 'user' === $meta_type && 'pmpro_invite_code' === $meta_key ) {
+		return true;
+	}
+	return $protected;
+}
+add_filter( 'is_protected_meta', 'pmproio_is_protected_meta', 10, 3 );
