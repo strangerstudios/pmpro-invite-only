@@ -18,6 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'PMPROIO_MIN_PMPRO_VERSION', '3.9' );
 
 /*
+	Deprecated: set up Invite Only in the "Invite Only Settings" section of the Edit Membership Level screen.
+	The globals and constants below still work for levels that haven't been saved with that section,
+	but they will be removed in a future major release.
+
 	Set an array with the level ids which should require invite codes and generate them.
 
 	e.g.
