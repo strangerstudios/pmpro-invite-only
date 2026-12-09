@@ -642,7 +642,12 @@ function pmproio_displayInviteCodes($user_id = null, $unused = true, $used = fal
 
 		if(empty($codes_used))
 		{
-			echo '<p>' . esc_html__('None of your codes have been used.','pmpro-invite-only') . '</p>';
+			if ( (int) $user_id === (int) $current_user->ID ) {
+				echo '<p>' . esc_html__('None of your codes have been used.','pmpro-invite-only') . '</p>';
+			} else {
+				// Shown when an admin views another member's codes.
+				echo '<p>' . esc_html__( 'None of this member\'s codes have been used.', 'pmpro-invite-only' ) . '</p>';
+			}
 		}
 		else
 		{
