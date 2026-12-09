@@ -3,7 +3,7 @@
  * Plugin Name: Paid Memberships Pro - Invite Only Membership Add On
  * Plugin URI: https://www.paidmembershipspro.com/add-ons/pmpro-invite-only-membership/
  * Description: Require an invite code to sign up for the specified Membership Levels (works for free or paid levels).
- * Version: 1.0
+ * Version: 1.0.1
  * Author: Paid Memberships Pro
  * Author URI: https://www.paidmembershipspro.com
  * Text Domain: pmpro-invite-only
@@ -1007,7 +1007,7 @@ add_filter('plugin_row_meta', 'pmproio_plugin_row_meta', 10, 2);
  * its own screens. WordPress, PMPro and other plugins check this before
  * showing or editing a user's meta.
  *
- * @since TBD
+ * @since 1.0.1
  *
  * @param bool   $protected Whether the meta key is protected.
  * @param string $meta_key  The meta key.

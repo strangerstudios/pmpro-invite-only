@@ -4,7 +4,7 @@ Tags: pmpro, paid memberships pro, membership, invite
 Requires at least: 5.4
 Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -55,6 +55,10 @@ To skip the checks on who owns a code, including whether they still have a membe
 Please post it in the issues section of GitHub and we'll fix it as soon as we can. Thanks for helping. https://github.com/strangerstudios/pmpro-invite-only/issues
 
 == Changelog ==
+
+= 1.0.1 - 2026-12-09 =
+* ENHANCEMENT: Marked the `pmpro_invite_code` user meta as protected so that generic tools for showing or editing user meta skip it. Sites that showed a member's invite codes with `[pmpro_member field="pmpro_invite_code"]` or the `!!pmpro_invite_code!!` email variable should use the Add On's own output instead. #46 (@dparker1005)
+* BUG FIX: The Edit Member > Invite Codes panel no longer says "your codes" when an admin views another member's codes. #47 (@dparker1005)
 
 = 1.0 - 2026-12-09 =
 * FEATURE: Added Invite Only Settings to the Edit Membership Level screen (requires PMPro 3.9+). Settings from custom code are still used until the level is saved. #45 (@kimcoleman)
