@@ -3,7 +3,7 @@
  * Plugin Name: Paid Memberships Pro - Invite Only Membership Add On
  * Plugin URI: https://www.paidmembershipspro.com/add-ons/pmpro-invite-only-membership/
  * Description: Require an invite code to sign up for the specified Membership Levels (works for free or paid levels).
- * Version: 0.5.1
+ * Version: 1.0
  * Author: Paid Memberships Pro
  * Author URI: https://www.paidmembershipspro.com
  * Text Domain: pmpro-invite-only
@@ -76,7 +76,7 @@ add_action( 'plugins_loaded', 'pmproio_load_plugin_text_domain');
 /**
  * Check whether the active version of PMPro supports Invite Only level settings.
  *
- * @since TBD
+ * @since 1.0
  *
  * @return bool True if PMPro is active and at least PMPROIO_MIN_PMPRO_VERSION.
  */
@@ -89,7 +89,7 @@ function pmproio_supports_level_settings() {
  *
  * Code-based setup keeps working on older versions of PMPro either way.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmproio_level_settings_init() {
 	if ( ! defined( 'PMPRO_VERSION' ) ) {
@@ -108,7 +108,7 @@ add_action( 'plugins_loaded', 'pmproio_level_settings_init', 20 );
 /**
  * Show a notice on the Membership Levels screen when PMPro is too old for level settings.
  *
- * @since TBD
+ * @since 1.0
  */
 function pmproio_needs_core_upgrade_notice() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page to decide whether to show a notice.
@@ -143,7 +143,7 @@ function pmproio_needs_core_upgrade_notice() {
  * Settings saved on the Edit Membership Level screen are used first, even if they turn
  * everything off. Levels that haven't been saved use the code-based globals and constants.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $level_id The membership level ID.
  * @return array {
@@ -193,7 +193,7 @@ function pmproio_get_level_settings( $level_id ) {
 	/**
 	 * Filter the Invite Only settings for a membership level.
 	 *
-	 * @since TBD
+	 * @since 1.0
 	 *
 	 * @param array $settings The level settings. See pmproio_get_level_settings().
 	 * @param int   $level_id The membership level ID.
@@ -204,7 +204,7 @@ function pmproio_get_level_settings( $level_id ) {
 /**
  * Check whether checkout for a level requires an invite code.
  *
- * @since TBD Uses pmproio_get_level_settings().
+ * @since 1.0 Uses pmproio_get_level_settings().
  *
  * @param int $level_id The membership level ID.
  * @return bool
@@ -217,7 +217,7 @@ function pmproio_isInviteLevel( $level_id ) {
 /**
  * Check whether members of a level get invite codes to share.
  *
- * @since TBD Uses pmproio_get_level_settings().
+ * @since 1.0 Uses pmproio_get_level_settings().
  *
  * @param int $level_id The membership level ID.
  * @return bool
@@ -234,7 +234,7 @@ function pmproio_isInviteGivenLevel( $level_id ) {
  * the highest number of uses per code (unlimited wins). A member with no levels that give
  * codes, such as one whose codes were added by an admin, gets the defaults from custom code.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $user_id The user ID.
  * @return array {
@@ -470,7 +470,7 @@ function pmproio_checkInviteCode($invite_code)
  * the decoded user has the code saved, which covers old codes for user IDs up to 16,777,215.
  * Codes are matched without regard to case.
  *
- * @since TBD Verifies that the user owns the code and supports user IDs over 65,535.
+ * @since 0.5.1 Verifies that the user owns the code and supports user IDs over 65,535.
  *
  * @param string $invite_code The invite code.
  * @return int The user ID, or 0 if no user owns the code.
@@ -498,7 +498,7 @@ function pmproio_getUserFromInviteCode($invite_code)
 /**
  * Check whether an invite code is saved for a user, without regard to case.
  *
- * @since TBD
+ * @since 0.5.1
  *
  * @param int    $user_id     The user ID.
  * @param string $invite_code The invite code.
@@ -516,7 +516,7 @@ function pmproio_user_has_invite_code( $user_id, $invite_code ) {
 /**
  * Check whether a member is waiting for approval of a level (Approvals Add On).
  *
- * @since TBD
+ * @since 0.5.1
  *
  * @param int $user_id  The user ID.
  * @param int $level_id The level ID.
@@ -537,7 +537,7 @@ function pmproio_is_awaiting_approval( $user_id, $level_id ) {
  * one of those levels doesn't require approval or they've been approved for it. Members with no
  * levels that give codes pass this check; pmproio_can_share_invite_codes() rejects them separately.
  *
- * @since TBD
+ * @since 0.5.1
  *
  * @param int $user_id The user ID.
  * @return bool
@@ -575,7 +575,7 @@ function pmproio_is_approved_inviter( $user_id ) {
  * (Approvals Add On), and hold at least one level that gives invite codes. The
  * pmproio_check_user filter can turn off these checks.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $user_id The user ID.
  * @return bool
@@ -784,7 +784,7 @@ add_action("pmpro_after_change_membership_level", "pmproio_pmpro_after_change_me
 /**
  * Generate invite codes when a member is approved (Approvals Add On).
  *
- * @since TBD
+ * @since 0.5.1
  *
  * @param int $user_id  The user ID.
  * @param int $level_id The level ID.

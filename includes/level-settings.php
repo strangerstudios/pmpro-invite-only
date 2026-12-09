@@ -4,7 +4,7 @@
  *
  * Loaded only when PMPro supports pmpro_build_settings_section(). See pmproio_level_settings_init().
  *
- * @since TBD
+ * @since 1.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Show the Invite Only settings section on the Edit Membership Level screen.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param object $level The membership level being edited.
  */
@@ -91,7 +91,7 @@ add_action( 'pmpro_membership_level_before_content_settings', 'pmproio_membershi
 /**
  * Save the Invite Only settings for a membership level.
  *
- * @since TBD
+ * @since 1.0
  *
  * @param int $level_id The ID of the membership level being saved.
  */

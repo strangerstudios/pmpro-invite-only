@@ -2,9 +2,9 @@
 Contributors: strangerstudios
 Tags: pmpro, paid memberships pro, membership, invite
 Requires at least: 5.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
-Stable tag: 0.5.1
+Stable tag: 1.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -55,6 +55,12 @@ To skip the checks on who owns a code, including whether they still have a membe
 Please post it in the issues section of GitHub and we'll fix it as soon as we can. Thanks for helping. https://github.com/strangerstudios/pmpro-invite-only/issues
 
 == Changelog ==
+
+= 1.0 - 2026-12-09 =
+* FEATURE: Added Invite Only Settings to the Edit Membership Level screen (requires PMPro 3.9+). Settings from custom code are still used until the level is saved. #45 (@kimcoleman)
+* ENHANCEMENT: Invite codes now only work, and are only shown to members, if the code's owner holds a membership level that gives invite codes. Codes added for members of other levels stop working after updating. #45 (@kimcoleman)
+* ENHANCEMENT: Added the `pmproio_level_settings` filter to change a level's Invite Only settings. #45 (@kimcoleman)
+* DEPRECATED: Setting up Invite Only with the `$pmproio_invite_required_levels`, `$pmproio_invite_levels` and `$pmproio_invite_given_levels` globals and the `PMPROIO_CODES` and `PMPROIO_CODES_USES` constants is deprecated. Use the Invite Only Settings on the Edit Membership Level screen instead. #45 (@kimcoleman)
 
 = 0.5.1 - 2026-12-06 =
 * BUG FIX: Fixed invite codes not working for members with a user ID of 65,536 or higher. Codes these members already shared now work too. #43
