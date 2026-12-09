@@ -788,7 +788,7 @@ add_filter('plugin_row_meta', 'pmproio_plugin_row_meta', 10, 2);
  * @return bool
  */
 function pmproio_is_protected_meta( $protected, $meta_key, $meta_type ) {
-	if ( 'user' === $meta_type && 'pmpro_invite_code' === strtolower( $meta_key ) ) {
+	if ( 'user' === $meta_type && is_string( $meta_key ) && 'pmpro_invite_code' === strtolower( $meta_key ) ) {
 		return true;
 	}
 	return $protected;
