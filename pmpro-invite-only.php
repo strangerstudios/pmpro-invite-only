@@ -15,7 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'PMPROIO_MIN_PMPRO_VERSION', '3.9' );
+
 /*
+	Deprecated: set up Invite Only in the "Invite Only Settings" section of the Edit Membership Level screen.
+	The globals and constants below still work for levels that haven't been saved with that section,
+	but they will be removed in a future major release.
+
 	Set an array with the level ids which should require invite codes and generate them.
 
 	e.g.
@@ -67,22 +73,214 @@ function pmproio_load_plugin_text_domain() {
 }
 add_action( 'plugins_loaded', 'pmproio_load_plugin_text_domain');
 
-//check if a level id requires an invite code or should generate one
-function pmproio_isInviteLevel($level_id)
-{
-	global $pmproio_invite_required_levels;
-    if(empty($pmproio_invite_required_levels))
-        $pmproio_invite_required_levels = array();
-	return in_array($level_id, $pmproio_invite_required_levels);
+/**
+ * Check whether the active version of PMPro supports Invite Only level settings.
+ *
+ * @since TBD
+ *
+ * @return bool True if PMPro is active and at least PMPROIO_MIN_PMPRO_VERSION.
+ */
+function pmproio_supports_level_settings() {
+	return defined( 'PMPRO_VERSION' ) && version_compare( PMPRO_VERSION, PMPROIO_MIN_PMPRO_VERSION, '>=' );
 }
 
-//check if a level id requires an invite code or should generate one
-function pmproio_isInviteGivenLevel($level_id)
-{
-	global $pmproio_invite_given_levels;
-    if(empty($pmproio_invite_given_levels))
-        $pmproio_invite_given_levels = array();
-	return in_array($level_id, $pmproio_invite_given_levels);
+/**
+ * Set up the level settings, or show an update notice if PMPro is too old.
+ *
+ * Code-based setup keeps working on older versions of PMPro either way.
+ *
+ * @since TBD
+ */
+function pmproio_level_settings_init() {
+	if ( ! defined( 'PMPRO_VERSION' ) ) {
+		return;
+	}
+
+	if ( ! pmproio_supports_level_settings() ) {
+		add_action( 'admin_notices', 'pmproio_needs_core_upgrade_notice' );
+		return;
+	}
+
+	require_once dirname( __FILE__ ) . '/includes/level-settings.php';
+}
+add_action( 'plugins_loaded', 'pmproio_level_settings_init', 20 );
+
+/**
+ * Show a notice on the Membership Levels screen when PMPro is too old for level settings.
+ *
+ * @since TBD
+ */
+function pmproio_needs_core_upgrade_notice() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check of the current admin page to decide whether to show a notice.
+	if ( ! isset( $_REQUEST['page'] ) || 'pmpro-membershiplevels' !== sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) ) {
+		return;
+	}
+
+	if ( ! current_user_can( 'pmpro_membershiplevels' ) ) {
+		return;
+	}
+	?>
+	<div class="notice notice-warning">
+		<p>
+			<strong><?php esc_html_e( 'Invite Only Membership', 'pmpro-invite-only' ); ?>:</strong>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %s: Minimum required Paid Memberships Pro version. */
+					__( 'Update Paid Memberships Pro to version %s or later to manage invite settings on each membership level. Invite settings from custom code still work until then.', 'pmpro-invite-only' ),
+					PMPROIO_MIN_PMPRO_VERSION
+				)
+			);
+			?>
+		</p>
+	</div>
+	<?php
+}
+
+/**
+ * Get the Invite Only settings for a membership level.
+ *
+ * Settings saved on the Edit Membership Level screen are used first, even if they turn
+ * everything off. Levels that haven't been saved use the code-based globals and constants.
+ *
+ * @since TBD
+ *
+ * @param int $level_id The membership level ID.
+ * @return array {
+ *     @type bool   $require_invite Whether checkout for this level requires an invite code.
+ *     @type bool   $give_codes     Whether members of this level get invite codes to share.
+ *     @type int    $codes          Number of codes each member gets.
+ *     @type int    $code_uses      Number of times each code can be used. 0 for unlimited.
+ *     @type string $source         Where the settings came from: 'saved', 'code', or 'default'.
+ * }
+ */
+function pmproio_get_level_settings( $level_id ) {
+	global $pmproio_invite_levels, $pmproio_invite_required_levels, $pmproio_invite_given_levels;
+
+	$level_id = (int) $level_id;
+	$saved    = empty( $level_id ) ? false : get_pmpro_membership_level_meta( $level_id, 'pmproio_level_settings', true );
+
+	if ( is_array( $saved ) ) {
+		$settings = array(
+			'require_invite' => ! empty( $saved['require_invite'] ),
+			'give_codes'     => ! empty( $saved['give_codes'] ),
+			'codes'          => isset( $saved['codes'] ) ? max( 1, (int) $saved['codes'] ) : 1,
+			'code_uses'      => isset( $saved['code_uses'] ) ? max( 0, (int) $saved['code_uses'] ) : 0,
+			'source'         => 'saved',
+		);
+	} else {
+		if ( isset( $pmproio_invite_required_levels ) ) {
+			$required_levels = (array) $pmproio_invite_required_levels;
+		} elseif ( isset( $pmproio_invite_levels ) ) {
+			$required_levels = (array) $pmproio_invite_levels;
+		} else {
+			$required_levels = array();
+		}
+		$given_levels = isset( $pmproio_invite_given_levels ) ? (array) $pmproio_invite_given_levels : $required_levels;
+
+		$require_invite = in_array( $level_id, array_map( 'intval', $required_levels ), true );
+		$give_codes     = in_array( $level_id, array_map( 'intval', $given_levels ), true );
+
+		$settings = array(
+			'require_invite' => $require_invite,
+			'give_codes'     => $give_codes,
+			'codes'          => defined( 'PMPROIO_CODES' ) ? max( 1, (int) PMPROIO_CODES ) : 1,
+			'code_uses'      => defined( 'PMPROIO_CODES_USES' ) ? max( 0, (int) PMPROIO_CODES_USES ) : 0,
+			'source'         => ( $require_invite || $give_codes ) ? 'code' : 'default',
+		);
+	}
+
+	/**
+	 * Filter the Invite Only settings for a membership level.
+	 *
+	 * @since TBD
+	 *
+	 * @param array $settings The level settings. See pmproio_get_level_settings().
+	 * @param int   $level_id The membership level ID.
+	 */
+	return apply_filters( 'pmproio_level_settings', $settings, $level_id );
+}
+
+/**
+ * Check whether checkout for a level requires an invite code.
+ *
+ * @since TBD Uses pmproio_get_level_settings().
+ *
+ * @param int $level_id The membership level ID.
+ * @return bool
+ */
+function pmproio_isInviteLevel( $level_id ) {
+	$settings = pmproio_get_level_settings( $level_id );
+	return ! empty( $settings['require_invite'] );
+}
+
+/**
+ * Check whether members of a level get invite codes to share.
+ *
+ * @since TBD Uses pmproio_get_level_settings().
+ *
+ * @param int $level_id The membership level ID.
+ * @return bool
+ */
+function pmproio_isInviteGivenLevel( $level_id ) {
+	$settings = pmproio_get_level_settings( $level_id );
+	return ! empty( $settings['give_codes'] );
+}
+
+/**
+ * Get the invite code limits for a member, based on their levels that give invite codes.
+ *
+ * With multiple levels, the most generous settings apply: the highest number of codes, and
+ * the highest number of uses per code (unlimited wins). A member with no levels that give
+ * codes, such as one whose codes were added by an admin, gets the defaults from custom code.
+ *
+ * @since TBD
+ *
+ * @param int $user_id The user ID.
+ * @return array {
+ *     @type bool $gives_codes Whether the member holds a level that gives invite codes.
+ *     @type int  $codes       Number of codes the member should have.
+ *     @type int  $code_uses   Number of times each code can be used. 0 for unlimited.
+ * }
+ */
+function pmproio_get_member_code_settings( $user_id ) {
+	$member_settings = array(
+		'gives_codes' => false,
+		'codes'       => 0,
+		'code_uses'   => 0,
+	);
+
+	$levels = empty( $user_id ) ? array() : pmpro_getMembershipLevelsForUser( $user_id );
+	if ( ! empty( $levels ) ) {
+		foreach ( $levels as $level ) {
+			$settings = pmproio_get_level_settings( $level->id );
+			if ( empty( $settings['give_codes'] ) ) {
+				continue;
+			}
+
+			$codes     = (int) $settings['codes'];
+			$code_uses = (int) $settings['code_uses'];
+
+			$member_settings['codes'] = max( $member_settings['codes'], $codes );
+
+			// 0 means unlimited, so it wins over any limit.
+			if ( ! $member_settings['gives_codes'] ) {
+				$member_settings['code_uses'] = $code_uses;
+			} elseif ( 0 !== $member_settings['code_uses'] ) {
+				$member_settings['code_uses'] = empty( $code_uses ) ? 0 : max( $member_settings['code_uses'], $code_uses );
+			}
+
+			$member_settings['gives_codes'] = true;
+		}
+	}
+
+	if ( ! $member_settings['gives_codes'] ) {
+		$defaults                     = pmproio_get_level_settings( 0 );
+		$member_settings['codes']     = (int) $defaults['codes'];
+		$member_settings['code_uses'] = (int) $defaults['code_uses'];
+	}
+
+	return $member_settings;
 }
 
 //get invite codes
@@ -127,12 +325,13 @@ function pmproio_getInviteCodes($user_id = null, $sort_codes = false)
     }
 
 	//figure out unused codes
-	$unused_codes = $codes;
-	if(PMPROIO_CODES_USES != false)
+	$unused_codes    = $codes;
+	$member_settings = pmproio_get_member_code_settings( $user_id );
+	if ( ! empty( $member_settings['code_uses'] ) )
 	{
 		foreach($unused_codes as $key => $code)
 		{
-			if(!empty($code_count[$code]) && $code_count[$code] >= PMPROIO_CODES_USES)
+			if(!empty($code_count[$code]) && $code_count[$code] >= $member_settings['code_uses'])
 				unset($unused_codes[$key]);
 		}
 	}
@@ -186,17 +385,15 @@ function pmproio_createInviteCodes($user_id = null, $admin_override = false, $ad
         $old_codes = array();
     $new_codes = array();
 
-    //use constant or default to 1 code if not set
-
 	if($admin_override && current_user_can("manage_options"))
 	{
 		$quantity = $admin_quantity;
 	}
-
-	else	if(defined('PMPROIO_CODES'))
-		$quantity = PMPROIO_CODES;
 	else
-		$quantity = 1;
+	{
+		$member_settings = pmproio_get_member_code_settings( $user_id );
+		$quantity        = $member_settings['codes'];
+	}
 
 	//how many do we need to make?
 	$quantity = $quantity - count($old_codes);
@@ -244,22 +441,19 @@ function pmproio_checkInviteCode($invite_code)
 	if(empty($user_id))
 		return false;
 
-    //only valid if user still has membership, but allow filter
-    if(pmpro_hasMembershipLevel(0, $user_id) && apply_filters('pmproio_check_user', true))
+    if ( ! pmproio_can_share_invite_codes( $user_id ) )
         return false;
 
-    //not valid if user is awaiting approval, but allow filter
-    if( ! pmproio_is_approved_inviter( $user_id ) && apply_filters('pmproio_check_user', true))
-        return false;
+    $member_settings = pmproio_get_member_code_settings( $user_id );
 
     //has code already been used?
-    if(PMPROIO_CODES_USES)
+    if( ! empty( $member_settings['code_uses'] ) )
 	{
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Code is escaped with esc_sql() inside quotes; no caching needed.
 		$used = $wpdb->get_var("SELECT COUNT(user_id) FROM " . $wpdb->usermeta . " WHERE meta_key LIKE 'pmpro_invite_code_at_signup' AND UPPER(meta_value) = '" . esc_sql($invite_code) . "'");
 
 		//valid if we didn't hit use limit yet
-		if(!empty($used) && $used >= PMPROIO_CODES_USES)
+		if(!empty($used) && $used >= $member_settings['code_uses'])
 			return false;
 	}
 
@@ -339,10 +533,9 @@ function pmproio_is_awaiting_approval( $user_id, $level_id ) {
 /**
  * Check whether a member can share invite codes based on approval status (Approvals Add On).
  *
- * Only the member's levels that give invite codes are considered. A member can share codes if
- * at least one of those levels doesn't require approval or they've been approved for it. If the
- * member holds no levels that give codes (e.g. codes added by an admin), all of their levels are
- * considered instead. Members with no levels pass this check; membership is checked separately.
+ * Only the member's levels that give invite codes are considered. A member passes if at least
+ * one of those levels doesn't require approval or they've been approved for it. Members with no
+ * levels that give codes pass this check; pmproio_can_share_invite_codes() rejects them separately.
  *
  * @since TBD
  *
@@ -359,20 +552,49 @@ function pmproio_is_approved_inviter( $user_id ) {
 		return true;
 	}
 
-	$given_levels = array_filter( $levels, function( $level ) {
-		return pmproio_isInviteGivenLevel( $level->id );
-	} );
-	if ( ! empty( $given_levels ) ) {
-		$levels = $given_levels;
-	}
-
+	$has_given_level = false;
 	foreach ( $levels as $level ) {
+		if ( ! pmproio_isInviteGivenLevel( $level->id ) ) {
+			continue;
+		}
+
 		if ( ! pmproio_is_awaiting_approval( $user_id, $level->id ) ) {
 			return true;
 		}
+
+		$has_given_level = true;
 	}
 
-	return false;
+	return ! $has_given_level;
+}
+
+/**
+ * Check whether a member's invite codes can be used at checkout.
+ *
+ * The member must hold a membership level, be approved for a level that gives invite codes
+ * (Approvals Add On), and hold at least one level that gives invite codes. The
+ * pmproio_check_user filter can turn off these checks.
+ *
+ * @since TBD
+ *
+ * @param int $user_id The user ID.
+ * @return bool
+ */
+function pmproio_can_share_invite_codes( $user_id ) {
+	if ( ! apply_filters( 'pmproio_check_user', true ) ) {
+		return true;
+	}
+
+	if ( empty( $user_id ) || pmpro_hasMembershipLevel( 0, $user_id ) ) {
+		return false;
+	}
+
+	if ( ! pmproio_is_approved_inviter( $user_id ) ) {
+		return false;
+	}
+
+	$member_settings = pmproio_get_member_code_settings( $user_id );
+	return ! empty( $member_settings['gives_codes'] );
 }
 
 //display used/unused invite codes
@@ -523,7 +745,7 @@ add_action('pmpro_checkout_boxes', 'pmproio_pmpro_checkout_boxes');
 */
 function pmproio_pmpro_registration_checks($okay)
 {
-	global $pmpro_level, $pmproio_invite_required_levels;
+	global $pmpro_level;
 	if(pmproio_isInviteLevel($pmpro_level->id))
 	{
 		global $pmpro_msg, $pmpro_msgt, $pmpro_error_fields, $wpdb;
@@ -637,8 +859,8 @@ function pmproio_pmpro_confirmation_message( $message ) {
 	global $current_user;
 	$codes = pmproio_getInviteCodes( $current_user->ID );
 	$level = pmpro_getLevelAtCheckout();
-	//Bail if no codes or level, or if awaiting approval
-	if( empty( $codes ) || empty( $level ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
+	//Bail if no codes or level, or if the codes can't be used
+	if( empty( $codes ) || empty( $level ) || ! pmproio_can_share_invite_codes( $current_user->ID ) ) {
 		return $message;
 	}
 	$title = __( 'Your Invite Code', 'pmpro-invite-only' );
@@ -699,8 +921,8 @@ function pmproio_the_content_account_page( $content ) {
 
 	//make sure they have codes
 	$codes = pmproio_getInviteCodes( $current_user->ID );
-	//bail if no codes or awaiting approval
-	if( empty( $codes ) || ! pmproio_is_approved_inviter( $current_user->ID ) ) {
+	//bail if no codes or the codes can't be used
+	if( empty( $codes ) || ! pmproio_can_share_invite_codes( $current_user->ID ) ) {
 		return $content;
 	}
 
@@ -742,7 +964,7 @@ function pmproio_pmpro_email_body($body, $email)
 	{
 		$user = get_user_by("login", $email->data['user_login']);
 		$codes = get_user_meta($user->ID, "pmpro_invite_code", true);
-		if(!empty($codes) && pmproio_is_approved_inviter( $user->ID ))
+		if(!empty($codes) && pmproio_can_share_invite_codes( $user->ID ))
 		{
 			$list = "";
 			foreach($codes as $code)

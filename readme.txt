@@ -14,22 +14,41 @@ Specify membership level(s) as "invite only" and provide members with invite cod
 
 The Invite Only Add On allows you to restrict membership signups for specific membership levels and require an invite code.
 
-After completing their membership checkout, your member will receive a unique invite code that they can share with others. You can specify the number of uses on the invite code, make it unlimited, or give the member multiple single-use codes.
+After completing their membership checkout, your member will receive a unique invite code that they can share with others. For each level, you can set how many codes members get and how many times each code can be used, from a single use to unlimited.
 
 A list of used/unused invite code(s) is displayed on the Membership Account page, allowing a member to see who has used their code to register and manage the unused codes tied to their account.
 
 The admin can increase the number of invites available for a user in the "Invite Codes" panel on the Edit Member screen.
 
-Note: this plugin requires Paid Memberships Pro. 
+Note: this plugin requires Paid Memberships Pro. Setting up Invite Only on the Edit Membership Level screen requires Paid Memberships Pro 3.9 or higher.
 
 == Installation ==
 
 1. Upload the `pmpro-invite-only` directory to the `/wp-content/plugins/` directory of your site.
 1. Activate the plugin through the 'Plugins' menu in WordPress.
-1. Set the $pmproio_invite_required_levels array to specify the levels which should require invite codes and generate them and (optionally) set the $pmproio_invite_given_levels if only specific levels should be given invite codes to share.
-2. Other optional settings: PMPROIO_CODES and PMPROIO_CODES_USES constants can be set to define the number of codes to generate and number of uses code allowed per code.
+1. Go to Memberships > Settings > Levels and edit a level.
+1. In the "Invite Only Settings" section, choose whether checkout for the level requires an invite code and whether members of the level get invite codes to share. If they get codes, set the number of codes per member and the number of uses per code (leave blank for unlimited).
+1. Save the level.
 
 == Frequently Asked Questions ==
+
+= I set up Invite Only with custom code. Do I need to change anything? =
+
+No. Your custom code keeps working. Setting up Invite Only with the `$pmproio_invite_required_levels`, `$pmproio_invite_levels`, and `$pmproio_invite_given_levels` globals and the `PMPROIO_CODES` and `PMPROIO_CODES_USES` constants is deprecated and will be removed in a future major release.
+
+On the Edit Membership Level screen, the "Invite Only Settings" section shows the settings your custom code applies to that level. When you save the level, those settings are stored with the level, and the custom code no longer applies to it. This happens when you save the level for any reason, such as changing its price. Once you've saved every level that uses Invite Only, you can remove the custom code.
+
+= How do codes per member and uses per code work when a member has more than one level? =
+
+If a member has more than one level that gives invite codes, the most generous settings apply: the highest number of codes per member and the highest number of uses per code. Unlimited uses wins over any limit.
+
+= Who can share invite codes? =
+
+An invite code only works at checkout if the member who owns it still has a level that gives invite codes. Members whose codes won't work don't see them on the confirmation page, the Account page, or in checkout emails. Admins can still see and edit them on the Edit Member screen.
+
+Before version 1.0, a code worked as long as its owner had any membership level. If you added codes for members whose level doesn't give invite codes, those codes stop working when you update. To keep them working, give those members a level that gives invite codes.
+
+To skip the checks on who owns a code, including whether they still have a membership, use the `pmproio_check_user` filter to return false.
 
 = I found a bug in the plugin. =
 
