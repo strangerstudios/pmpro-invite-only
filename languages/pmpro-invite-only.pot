@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: Paid Memberships Pro <info@paidmembershipspro.com>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T15:56:03+00:00\n"
-"Project-Id-Version: Paid Memberships Pro - Invite Only Membership Add On 0.5.1\n"
+"POT-Creation-Date: 2026-12-09T16:04:51+00:00\n"
+"Project-Id-Version: Paid Memberships Pro - Invite Only Membership Add On 1.0\n"
 "Report-Msgid-Bugs-To: info@paidmembershipspro.com\n"
 "X-Domain: pmpro-invite-only\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -56,7 +56,7 @@ msgid "Increase total available invites to"
 msgstr ""
 
 #: classes/class-pmproio-member-edit-panel.php:29
-#: pmpro-invite-only.php:724
+#: pmpro-invite-only.php:946
 msgid "Used Invite Codes"
 msgstr ""
 
@@ -68,64 +68,114 @@ msgstr ""
 msgid "N/A"
 msgstr ""
 
-#: pmpro-invite-only.php:397
+#: includes/level-settings.php:40
+msgid "These settings come from custom code on your site. Saving this level for any reason stores them here, and the custom code no longer applies to this level. Once every invite level has been saved, you can remove the custom code."
+msgstr ""
+
+#: includes/level-settings.php:46
+msgid "Require Invite Code"
+msgstr ""
+
+#: includes/level-settings.php:49
+msgid "Require a valid invite code to check out for this level."
+msgstr ""
+
+#: includes/level-settings.php:54
+msgid "Give Invite Codes"
+msgstr ""
+
+#: includes/level-settings.php:57
+msgid "Give members of this level invite codes to share."
+msgstr ""
+
+#: includes/level-settings.php:62
+msgid "Codes per Member"
+msgstr ""
+
+#: includes/level-settings.php:67
+msgid "The number of invite codes each member gets."
+msgstr ""
+
+#: includes/level-settings.php:72
+msgid "Uses per Code"
+msgstr ""
+
+#: includes/level-settings.php:77
+msgid "The number of times each code can be used. Leave blank for unlimited."
+msgstr ""
+
+#: includes/level-settings.php:83
+msgid "Invite Only Settings"
+msgstr ""
+
+#: pmpro-invite-only.php:125
+msgid "Invite Only Membership"
+msgstr ""
+
+#. translators: %s: Minimum required Paid Memberships Pro version.
+#: pmpro-invite-only.php:130
+#, php-format
+msgid "Update Paid Memberships Pro to version %s or later to manage invite settings on each membership level. Invite settings from custom code still work until then."
+msgstr ""
+
+#: pmpro-invite-only.php:619
 msgid "All codes have been used."
 msgstr ""
 
-#: pmpro-invite-only.php:423
+#: pmpro-invite-only.php:645
 msgid "None of your codes have been used."
 msgstr ""
 
-#: pmpro-invite-only.php:431
+#: pmpro-invite-only.php:653
 msgid "Member"
 msgstr ""
 
-#: pmpro-invite-only.php:432
-#: pmpro-invite-only.php:503
-#: pmpro-invite-only.php:508
+#: pmpro-invite-only.php:654
+#: pmpro-invite-only.php:725
+#: pmpro-invite-only.php:730
 msgid "Invite Code"
 msgstr ""
 
-#: pmpro-invite-only.php:444
+#: pmpro-invite-only.php:666
 msgid "N/A (Deleted or abandoned.)"
 msgstr ""
 
-#: pmpro-invite-only.php:538
+#: pmpro-invite-only.php:760
 msgid "An invite code is required for this level. Please enter a valid invite code."
 msgstr ""
 
-#: pmpro-invite-only.php:644
-#: pmpro-invite-only.php:707
+#: pmpro-invite-only.php:866
+#: pmpro-invite-only.php:929
 msgid "Your Invite Code"
 msgstr ""
 
-#: pmpro-invite-only.php:645
-#: pmpro-invite-only.php:708
+#: pmpro-invite-only.php:867
+#: pmpro-invite-only.php:930
 msgid "Give this code to your invited member to use at checkout"
 msgstr ""
 
-#: pmpro-invite-only.php:647
-#: pmpro-invite-only.php:710
+#: pmpro-invite-only.php:869
+#: pmpro-invite-only.php:932
 msgid "Your Invite Codes"
 msgstr ""
 
-#: pmpro-invite-only.php:648
-#: pmpro-invite-only.php:711
+#: pmpro-invite-only.php:870
+#: pmpro-invite-only.php:933
 msgid "Give these codes to your invited members to use at checkout"
 msgstr ""
 
-#: pmpro-invite-only.php:767
+#: pmpro-invite-only.php:989
 msgid "View Documentation"
 msgstr ""
 
-#: pmpro-invite-only.php:767
+#: pmpro-invite-only.php:989
 msgid "Docs"
 msgstr ""
 
-#: pmpro-invite-only.php:768
+#: pmpro-invite-only.php:990
 msgid "Visit Customer Support Forum"
 msgstr ""
 
-#: pmpro-invite-only.php:768
+#: pmpro-invite-only.php:990
 msgid "Support"
 msgstr ""
