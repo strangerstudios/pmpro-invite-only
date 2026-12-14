@@ -26,7 +26,7 @@ Note: this plugin requires Paid Memberships Pro. Setting up Invite Only on the E
 
 1. Upload the `pmpro-invite-only` directory to the `/wp-content/plugins/` directory of your site.
 1. Activate the plugin through the 'Plugins' menu in WordPress.
-1. Go to Memberships > Settings > Levels and edit a level, or click "Add New Level" and choose the "Invite Only" template.
+1. Go to Memberships > Settings > Levels and edit a level.
 1. In the "Invite Only Settings" section, choose whether checkout for the level requires an invite code and whether members of the level get invite codes to share. If they get codes, set the number of codes per member and the number of uses per code (leave blank or enter 0 for unlimited).
 1. Save the level.
 
