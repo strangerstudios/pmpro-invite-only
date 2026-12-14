@@ -18,7 +18,7 @@ After completing their membership checkout, your member will receive a unique in
 
 A list of used/unused invite code(s) is displayed on the Membership Account page, allowing a member to see who has used their code to register and manage the unused codes tied to their account.
 
-The admin can increase the number of invites available for a user in the "Invite Codes" panel on the Edit Member screen.
+The admin can increase the number of invites available for a member in the "Invite Codes" panel on the Edit Member screen. The panel only shows for members who have a level that gives invite codes, already have codes, or signed up with a code. Codes can only be added for members whose level gives invite codes.
 
 Note: this plugin requires Paid Memberships Pro. Setting up Invite Only on the Edit Membership Level screen requires Paid Memberships Pro 3.9 or higher.
 
@@ -26,8 +26,8 @@ Note: this plugin requires Paid Memberships Pro. Setting up Invite Only on the E
 
 1. Upload the `pmpro-invite-only` directory to the `/wp-content/plugins/` directory of your site.
 1. Activate the plugin through the 'Plugins' menu in WordPress.
-1. Go to Memberships > Settings > Levels and edit a level.
-1. In the "Invite Only Settings" section, choose whether checkout for the level requires an invite code and whether members of the level get invite codes to share. If they get codes, set the number of codes per member and the number of uses per code (leave blank for unlimited).
+1. Go to Memberships > Settings > Levels and edit a level, or click "Add New Level" and choose the "Invite Only" template.
+1. In the "Invite Only Settings" section, choose whether checkout for the level requires an invite code and whether members of the level get invite codes to share. If they get codes, set the number of codes per member and the number of uses per code (leave blank or enter 0 for unlimited).
 1. Save the level.
 
 == Frequently Asked Questions ==
