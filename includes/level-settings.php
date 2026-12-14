@@ -114,3 +114,21 @@ function pmproio_save_membership_level( $level_id ) {
 	update_pmpro_membership_level_meta( $level_id, 'pmproio_level_settings', $settings );
 }
 add_action( 'pmpro_save_membership_level', 'pmproio_save_membership_level' );
+
+/**
+ * Add an "Invite Only" template to the Add New Level popup.
+ *
+ * @since TBD
+ *
+ * @param array $level_templates The level templates.
+ * @return array The level templates.
+ */
+function pmproio_membershiplevels_templates( $level_templates ) {
+	$level_templates['invite'] = array(
+		'name'        => __( 'Invite Only', 'pmpro-invite-only' ),
+		'description' => __( 'Require an invite code to join and give members codes to share.', 'pmpro-invite-only' ),
+	);
+
+	return $level_templates;
+}
+add_filter( 'pmpro_membershiplevels_templates', 'pmproio_membershiplevels_templates' );
