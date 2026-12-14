@@ -18,7 +18,7 @@ After completing their membership checkout, your member will receive a unique in
 
 A list of used/unused invite code(s) is displayed on the Membership Account page, allowing a member to see who has used their code to register and manage the unused codes tied to their account.
 
-The admin can increase the number of invites available for a member in the "Invite Codes" panel on the Edit Member screen. The panel only shows for members who have a level that gives invite codes, already have codes, or signed up with a code. Codes can only be added for members whose level gives invite codes.
+The admin can increase the number of invites available for a member in the "Invite Codes" panel on the Edit Member screen. The panel only shows for members who have a level that gives invite codes, already have codes, or signed up with a code. Codes can only be added for members whose codes work at checkout: they need a level that gives invite codes and, with the Approvals Add On, approval for that level.
 
 Note: this plugin requires Paid Memberships Pro. Setting up Invite Only on the Edit Membership Level screen requires Paid Memberships Pro 3.9 or higher.
 

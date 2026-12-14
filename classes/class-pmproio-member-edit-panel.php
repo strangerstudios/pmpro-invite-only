@@ -37,7 +37,7 @@ class PMProio_Member_Edit_Panel extends PMPro_Member_Edit_Panel {
 		<?php if ( pmproio_can_share_invite_codes( $user->ID ) ) { ?>
 			<p><?php esc_html_e( 'Increase total available invites to', 'pmpro-invite-only' ); ?> <input type="text" class="input" size="4" name="pmpro_add_invites" id="pmpro_add_invites" value="" /></p>
 		<?php } else { ?>
-			<p class="description"><?php esc_html_e( 'This member does not have a membership level that gives invite codes, so their codes do not work at checkout and you cannot add more.', 'pmpro-invite-only' ); ?></p>
+			<p class="description"><?php esc_html_e( 'This member\'s invite codes cannot be used at checkout because their membership level does not give invite codes or they have not been approved. You cannot add more codes.', 'pmpro-invite-only' ); ?></p>
 		<?php } ?>
 		<p><strong><?php esc_html_e( 'Used Invite Codes', 'pmpro-invite-only' ); ?></strong></p>
 		<?php echo pmproio_displayInviteCodes( $user->ID, false, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Function returns escaped HTML. ?>
