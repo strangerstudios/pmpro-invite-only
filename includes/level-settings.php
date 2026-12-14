@@ -24,13 +24,6 @@ function pmproio_membership_level_settings( $level ) {
 	$level_id = empty( $level->id ) && isset( $_REQUEST['copy'] ) ? intval( $_REQUEST['copy'] ) : (int) $level->id;
 	$settings = pmproio_get_level_settings( $level_id );
 
-	// New level from the "Invite Only" template on the Add New Level popup.
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only prefill of the level form.
-	if ( empty( $level_id ) && isset( $_REQUEST['template'] ) && 'invite' === sanitize_text_field( wp_unslash( $_REQUEST['template'] ) ) ) {
-		$settings['require_invite'] = true;
-		$settings['give_codes']     = true;
-	}
-
 	$enabled = $settings['require_invite'] || $settings['give_codes'];
 
 	$fields = array();
@@ -72,9 +65,9 @@ function pmproio_membership_level_settings( $level ) {
 		'label'       => __( 'Uses per Code', 'pmpro-invite-only' ),
 		'type'        => 'number',
 		'value'       => empty( $settings['code_uses'] ) ? '' : $settings['code_uses'],
-		'attrs'       => array( 'min' => 1, 'step' => 1 ),
+		'attrs'       => array( 'min' => 0, 'step' => 1 ),
 		'depends'     => array( array( 'id' => 'pmproio_give_codes', 'checked' => true ) ),
-		'description' => __( 'The number of times each code can be used. Leave blank for unlimited.', 'pmpro-invite-only' ),
+		'description' => __( 'The number of times each code can be used. Leave blank or enter 0 for unlimited.', 'pmpro-invite-only' ),
 	);
 
 	pmpro_build_settings_section(
